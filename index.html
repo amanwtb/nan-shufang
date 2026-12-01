@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nan Shufang — Sumi-e Calligraphy Studio</title>
+  <title>Amanyangyun — Nan Shufang Calligraphy Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600&family=Open+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Open+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
     body {
       overflow: hidden;
-      background: #f3ede0;
+      background: #f2ece0;
       font-family: "Open Sans", sans-serif;
-      color: #2c2823;
+      color: #23201d;
     }
     canvas {
       display: block;
@@ -24,100 +24,112 @@
     }
     .toolbar {
       position: fixed;
-      bottom: 20px;
+      bottom: 18px;
       left: 50%;
       transform: translateX(-50%);
       display: flex;
       align-items: center;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      padding: 9px 16px;
-      background: rgba(248, 243, 233, 0.94);
-      border: 1px solid rgba(110, 95, 75, 0.25);
-      border-radius: 28px;
-      box-shadow: 0 8px 28px rgba(35, 28, 20, 0.12);
-      backdrop-filter: blur(6px);
+      gap: 7px;
+      padding: 8px 14px;
+      background: rgba(250, 246, 238, 0.95);
+      border: 1px solid rgba(45, 38, 30, 0.16);
+      border-radius: 999px;
+      box-shadow: 0 10px 30px rgba(25, 20, 15, 0.12);
+      backdrop-filter: blur(8px);
       z-index: 10;
-      max-width: 96vw;
+      white-space: nowrap;
+      max-width: 98vw;
+      overflow-x: auto;
+      scrollbar-width: none;
     }
-    .brand-group {
+    .toolbar::-webkit-scrollbar { display: none; }
+
+    .logo-wrap {
       display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding-right: 12px;
+      align-items: center;
+      padding: 2px 10px 2px 4px;
       margin-right: 2px;
-      border-right: 1px solid rgba(110, 95, 75, 0.25);
-      line-height: 1.15;
+      border-right: 1px solid rgba(45, 38, 30, 0.16);
+      flex-shrink: 0;
     }
-    .brand-title {
-      font-family: "Montserrat", sans-serif;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: #2c2823;
+    .logo-wrap svg {
+      height: 25px;
+      width: auto;
+      display: block;
     }
-    .brand-sub {
-      font-family: "Montserrat", sans-serif;
-      font-size: 9.5px;
-      font-weight: 500;
-      letter-spacing: 0.12em;
-      color: #7c6b54;
-      margin-top: 2px;
-    }
+
     button, input.seal-input {
       font-family: "Open Sans", sans-serif;
-      font-size: 12.5px;
+      font-size: 12px;
       border-radius: 999px;
-      transition: all 0.15s ease;
+      transition: all 0.14s ease;
+      flex-shrink: 0;
     }
     button {
-      border: 1px solid rgba(60, 50, 40, 0.2);
-      background: #fbf8f1;
-      color: #2c2823;
-      padding: 6px 12px;
+      border: 1px solid rgba(35, 32, 29, 0.18);
+      background: #fcfaf5;
+      color: #23201d;
+      padding: 5px 11px;
       cursor: pointer;
     }
-    button:hover:not(:disabled) { background: #ede4d3; }
+    button:hover:not(:disabled) { background: #ebe2d1; }
     button:disabled {
-      opacity: 0.4;
+      opacity: 0.38;
       cursor: not-allowed;
     }
     button.active {
-      background: #23201d;
-      color: #f7f3eb;
-      border-color: #23201d;
+      background: #1c1917;
+      color: #faf7f2;
+      border-color: #1c1917;
+    }
+
+    .seal-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
     }
     input.seal-input {
-      width: 124px;
-      padding: 6px 11px;
-      border: 1px solid rgba(168, 50, 40, 0.35);
-      background: #fffdf9;
-      color: #2c2823;
+      width: 118px;
+      padding: 5px 10px;
+      border: 1px solid rgba(168, 46, 36, 0.32);
+      background: #ffffff;
+      color: #23201d;
       outline: none;
       user-select: text;
     }
     input.seal-input:focus {
-      border-color: #a83228;
-      box-shadow: 0 0 0 2px rgba(168, 50, 40, 0.12);
+      border-color: #a82e24;
+      box-shadow: 0 0 0 2px rgba(168, 46, 36, 0.12);
     }
     input.seal-input::placeholder {
-      color: #9b8e7d;
+      color: #8f8475;
+    }
+    .mandarin-badge {
+      font-family: "Noto Serif SC", serif;
+      font-size: 12px;
+      font-weight: 700;
+      color: #a82e24;
+      background: rgba(168, 46, 36, 0.08);
+      padding: 4px 8px;
+      border-radius: 999px;
+      min-width: 44px;
+      text-align: center;
     }
     button.seal-btn {
-      border-color: #a83228;
-      color: #a83228;
-      font-weight: 500;
+      border-color: #a82e24;
+      color: #a82e24;
+      font-weight: 600;
     }
     button.seal-btn.active, button.seal-btn:hover:not(:disabled) {
-      background: #a83228;
-      color: #fff8f5;
+      background: #a82e24;
+      color: #fffaf7;
     }
     .divider {
       width: 1px;
-      height: 18px;
-      background: rgba(110, 95, 75, 0.25);
+      height: 16px;
+      background: rgba(45, 38, 30, 0.16);
+      flex-shrink: 0;
     }
   </style>
 </head>
@@ -125,9 +137,32 @@
   <canvas id="paper"></canvas>
 
   <div class="toolbar">
-    <div class="brand-group">
-      <span class="brand-title">Nan Shufang</span>
-      <span class="brand-sub">Amanyangyun</span>
+    <!-- Amanyangyun Logo turned black for high contrast on light bar -->
+    <div class="logo-wrap" title="Amanyangyun — 养云安缦">
+      <svg viewBox="0 0 360 88" xmlns="http://www.w3.org/2000/svg" aria-label="Amanyangyun Logo">
+        <g fill="#141210">
+          <!-- Top Latin Wordmark: AMANYANGYUN -->
+          <text
+            x="180"
+            y="38"
+            text-anchor="middle"
+            font-family="'Open Sans', sans-serif"
+            font-size="25"
+            font-weight="300"
+            letter-spacing="8.5"
+          >AMANYANGYUN</text>
+          <!-- Bottom Chinese Characters: 养云安缦 -->
+          <text
+            x="180"
+            y="72"
+            text-anchor="middle"
+            font-family="'Noto Serif SC', serif"
+            font-size="25"
+            font-weight="500"
+            letter-spacing="12"
+          >养云安缦</text>
+        </g>
+      </svg>
     </div>
 
     <button class="ink-btn active" data-tone="dark">Dark Ink</button>
@@ -136,22 +171,26 @@
 
     <div class="divider"></div>
 
-    <input
-      id="sealNameInput"
-      class="seal-input"
-      type="text"
-      maxlength="24"
-      placeholder="Seal name (default)"
-      aria-label="Custom seal name"
-    />
-    <button id="sealBtn" class="seal-btn" title="Click canvas to stamp seal">Red Seal</button>
+    <div class="seal-group">
+      <input
+        id="sealNameInput"
+        class="seal-input"
+        type="text"
+        maxlength="20"
+        placeholder="Name for seal"
+        aria-label="Name to translate into Mandarin for red seal"
+      />
+      <span id="mandarinPreview" class="mandarin-badge" title="Mandarin translation">养云安缦</span>
+      <button id="sealBtn" class="seal-btn" title="Click canvas to stamp seal">Red Seal</button>
+    </div>
 
     <div class="divider"></div>
 
     <button id="undoBtn" disabled title="Undo (Ctrl+Z)">Undo</button>
     <button id="redoBtn" disabled title="Redo (Ctrl+Y)">Redo</button>
+    <button id="soundBtn" class="active" title="Toggle brush sound">Sound: On</button>
     <button id="clearBtn">Clear Scroll</button>
-    <button id="saveBtn">Save PNG</button>
+    <button id="saveBtn">Save Drawing / calligraphy</button>
   </div>
 
   <script>
@@ -164,7 +203,7 @@
     let rows = 0;
     let inkGrid, waterGrid, toothGrid, fiberDirX, fiberDirY;
     let offCanvas, offCtx, imgData;
-    let seals = []; // Stores placed red seal stamps
+    let seals = []; // { x, y, isDefaultLogo, mandarinText }
 
     // Undo / Redo history stacks
     const MAX_HISTORY = 25;
@@ -172,14 +211,212 @@
     const redoStack = [];
     let strokeSnapshotPending = false;
 
-    // Ink presets: [inkAmount, waterAmount, bleedRate]
+    // Richer sumi ink presets: [inkAmount, waterAmount, bleedRate]
     const INK_TONES = {
-      dark:   { ink: 0.95, water: 0.28, bleed: 0.16 },
-      medium: { ink: 0.52, water: 0.52, bleed: 0.26 },
-      pale:   { ink: 0.22, water: 0.85, bleed: 0.38 }
+      dark:   { ink: 1.65, water: 0.22, bleed: 0.08 },
+      medium: { ink: 0.95, water: 0.42, bleed: 0.14 },
+      pale:   { ink: 0.45, water: 0.72, bleed: 0.22 }
     };
     let currentTone = INK_TONES.dark;
     let sealMode = false;
+
+    // Built-in Mandarin translation helper for custom names & words
+    const MANDARIN_WORDS = {
+      "peace": "和平",
+      "harmony": "和谐",
+      "bamboo": "竹",
+      "lotus": "莲",
+      "moon": "月",
+      "cloud": "云",
+      "clouds": "云",
+      "water": "水",
+      "mountain": "山",
+      "tea": "茶",
+      "dream": "梦",
+      "light": "光",
+      "sky": "天",
+      "wind": "风",
+      "rain": "雨",
+      "spring": "春",
+      "autumn": "秋",
+      "winter": "冬",
+      "summer": "夏",
+      "dragon": "龙",
+      "phoenix": "凤",
+      "star": "星",
+      "heart": "心",
+      "soul": "魂",
+      "love": "爱",
+      "hope": "望",
+      "forest": "林",
+      "garden": "园",
+      "studio": "斋",
+      "hall": "堂",
+      "pavilion": "亭",
+      "amanyangyun": "养云安缦",
+      "aman": "安缦",
+      "nan shufang": "南书房",
+      "mohamed": "穆罕默德",
+      "alex": "亚历克斯",
+      "sarah": "萨拉",
+      "emma": "艾玛",
+      "liam": "利亚姆",
+      "noah": "诺亚",
+      "olivia": "奥利维亚",
+      "sofia": "索菲亚",
+      "lucas": "卢卡斯",
+      "mia": "米娅"
+    };
+
+    const PHONETIC_SYLLABLES = [
+      ["sha", "莎"], ["shi", "施"], ["shu", "舒"], ["chu", "楚"], ["chi", "池"],
+      ["zha", "扎"], ["zhe", "哲"], ["zhi", "智"], ["zhu", "朱"], ["ang", "昂"],
+      ["eng", "恩"], ["ing", "英"], ["ong", "隆"], ["ian", "安"], ["iao", "奥"],
+      ["ieh", "叶"], ["iou", "欧"], ["uan", "安"], ["uai", "外"], ["ba", "巴"],
+      ["be", "贝"], ["bi", "比"], ["bo", "博"], ["bu", "布"], ["ca", "卡"],
+      ["ce", "策"], ["ci", "西"], ["co", "科"], ["cu", "库"], ["da", "达"],
+      ["de", "德"], ["di", "迪"], ["do", "多"], ["du", "杜"], ["fa", "法"],
+      ["fe", "费"], ["fi", "菲"], ["fo", "佛"], ["fu", "富"], ["ga", "加"],
+      ["ge", "格"], ["gi", "吉"], ["go", "戈"], ["gu", "古"], ["ha", "哈"],
+      ["he", "赫"], ["hi", "希"], ["ho", "霍"], ["hu", "胡"], ["ja", "贾"],
+      ["je", "杰"], ["ji", "吉"], ["jo", "乔"], ["ju", "朱"], ["ka", "卡"],
+      ["ke", "克"], ["ki", "基"], ["ko", "科"], ["ku", "库"], ["la", "拉"],
+      ["le", "勒"], ["li", "利"], ["lo", "洛"], ["lu", "卢"], ["ma", "马"],
+      ["me", "梅"], ["mi", "米"], ["mo", "莫"], ["mu", "穆"], ["na", "娜"],
+      ["ne", "内"], ["ni", "妮"], ["no", "诺"], ["nu", "努"], ["pa", "帕"],
+      ["pe", "佩"], ["pi", "皮"], ["po", "波"], ["pu", "普"], ["ra", "拉"],
+      ["re", "雷"], ["ri", "里"], ["ro", "罗"], ["ru", "鲁"], ["sa", "萨"],
+      ["se", "塞"], ["si", "斯"], ["so", "索"], ["su", "苏"], ["ta", "塔"],
+      ["te", "特"], ["ti", "蒂"], ["to", "托"], ["tu", "图"], ["va", "瓦"],
+      ["ve", "维"], ["vi", "维"], ["vo", "沃"], ["vu", "武"], ["wa", "瓦"],
+      ["we", "威"], ["wi", "威"], ["wo", "沃"], ["wu", "吴"], ["xa", "萨"],
+      ["xe", "克"], ["xi", "希"], ["xo", "索"], ["xu", "徐"], ["ya", "亚"],
+      ["ye", "叶"], ["yi", "伊"], ["yo", "约"], ["yu", "宇"], ["za", "扎"],
+      ["ze", "泽"], ["zi", "子"], ["zo", "佐"], ["zu", "祖"]
+    ];
+
+    const SINGLE_LETTERS = {
+      a: "阿", b: "贝", c: "西", d: "德", e: "埃", f: "弗", g: "格",
+      h: "赫", i: "伊", j: "杰", k: "卡", l: "勒", m: "姆", n: "恩",
+      o: "奥", p: "佩", q: "丘", r: "尔", s: "斯", t: "特", u: "尤",
+      v: "维", w: "瓦", x: "克", y: "亚", z: "泽"
+    };
+
+    function translateToMandarin(rawInput) {
+      const cleaned = (rawInput || "").trim();
+      if (!cleaned) return "养云安缦";
+
+      // If user already typed Chinese characters, keep them
+      if (/[\u4e00-\u9fff]/.test(cleaned)) {
+        return cleaned.slice(0, 6);
+      }
+
+      const lower = cleaned.toLowerCase();
+      if (MANDARIN_WORDS[lower]) return MANDARIN_WORDS[lower];
+
+      const parts = lower.split(/[^a-z]+/).filter(Boolean);
+      let result = "";
+
+      for (const word of parts) {
+        if (MANDARIN_WORDS[word]) {
+          result += MANDARIN_WORDS[word];
+          continue;
+        }
+        let i = 0;
+        while (i < word.length) {
+          let matched = false;
+          for (const [syl, hanzi] of PHONETIC_SYLLABLES) {
+            if (word.startsWith(syl, i)) {
+              result += hanzi;
+              i += syl.length;
+              matched = true;
+              break;
+            }
+          }
+          if (!matched) {
+            const ch = word[i];
+            result += SINGLE_LETTERS[ch] || "文";
+            i += 1;
+          }
+        }
+      }
+
+      return (result || "养云安缦").slice(0, 6);
+    }
+
+    // Web Audio synthesizer for soft brush-on-paper texture
+    let audioCtx = null;
+    let brushGain = null;
+    let brushFilter = null;
+    let soundEnabled = true;
+
+    function initAudio() {
+      if (audioCtx) {
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        return;
+      }
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+
+      audioCtx = new AudioContextClass();
+      const bufferSize = audioCtx.sampleRate * 2;
+      const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const output = noiseBuffer.getChannelData(0);
+      let lastOut = 0;
+      for (let i = 0; i < bufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        output[i] = (lastOut + 0.16 * white) / 1.16;
+        lastOut = output[i];
+        output[i] *= 1.6;
+      }
+
+      const noiseSource = audioCtx.createBufferSource();
+      noiseSource.buffer = noiseBuffer;
+      noiseSource.loop = true;
+
+      brushFilter = audioCtx.createBiquadFilter();
+      brushFilter.type = "bandpass";
+      brushFilter.frequency.value = 1250;
+      brushFilter.Q.value = 0.9;
+
+      brushGain = audioCtx.createGain();
+      brushGain.gain.value = 0;
+
+      noiseSource.connect(brushFilter);
+      brushFilter.connect(brushGain);
+      brushGain.connect(audioCtx.destination);
+      noiseSource.start();
+    }
+
+    function updateBrushSound(speed, pressure, active) {
+      if (!audioCtx || !brushGain || !brushFilter) return;
+      const now = audioCtx.currentTime;
+      if (!soundEnabled || !active) {
+        brushGain.gain.setTargetAtTime(0, now, 0.04);
+        return;
+      }
+      const motionFactor = Math.min(1, speed / 18);
+      const targetGain = motionFactor * (0.016 + pressure * 0.028);
+      const targetFreq = 980 + motionFactor * 1050 - pressure * 200;
+      brushGain.gain.setTargetAtTime(Math.max(0, targetGain), now, 0.03);
+      brushFilter.frequency.setTargetAtTime(Math.max(550, targetFreq), now, 0.04);
+    }
+
+    function playSealStampSound() {
+      if (!soundEnabled || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(140, now);
+      osc.frequency.exponentialRampToValueAtTime(50, now + 0.09);
+      gain.gain.setValueAtTime(0.075, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.1);
+    }
 
     function createSnapshot() {
       return {
@@ -198,9 +435,7 @@
 
     function pushUndoSnapshot() {
       undoStack.push(createSnapshot());
-      if (undoStack.length > MAX_HISTORY) {
-        undoStack.shift();
-      }
+      if (undoStack.length > MAX_HISTORY) undoStack.shift();
       redoStack.length = 0;
       updateHistoryButtons();
     }
@@ -208,15 +443,13 @@
     function undo() {
       if (undoStack.length === 0) return;
       redoStack.push(createSnapshot());
-      const prev = undoStack.pop();
-      applySnapshot(prev);
+      applySnapshot(undoStack.pop());
     }
 
     function redo() {
       if (redoStack.length === 0) return;
       undoStack.push(createSnapshot());
-      const next = redoStack.pop();
-      applySnapshot(next);
+      applySnapshot(redoStack.pop());
     }
 
     function updateHistoryButtons() {
@@ -224,7 +457,6 @@
       document.getElementById("redoBtn").disabled = redoStack.length === 0;
     }
 
-    // Initialize paper grid, smoothed random tooth, and directional cellulose fibers
     function initPaper() {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
@@ -238,11 +470,9 @@
       fiberDirX = new Float32Array(size);
       fiberDirY = new Float32Array(size);
 
-      // 1. Base white noise for paper tooth
       const raw = new Float32Array(size);
       for (let i = 0; i < size; i++) raw[i] = Math.random();
 
-      // 2. Box-blur pass to smooth noise into natural paper grain
       for (let y = 1; y < rows - 1; y++) {
         for (let x = 1; x < cols - 1; x++) {
           const idx = y * cols + x;
@@ -256,7 +486,6 @@
         }
       }
 
-      // 3. Embed ~450 random line segments as raised paper fibers (water wicks faster along these)
       for (let f = 0; f < 450; f++) {
         let fx = Math.random() * cols;
         let fy = Math.random() * rows;
@@ -270,7 +499,7 @@
           const iy = Math.floor(fy);
           if (ix >= 0 && ix < cols && iy >= 0 && iy < rows) {
             const idx = iy * cols + ix;
-            toothGrid[idx] = Math.min(1, toothGrid[idx] + 0.28);
+            toothGrid[idx] = Math.min(1, toothGrid[idx] + 0.24);
             fiberDirX[idx] = dx;
             fiberDirY[idx] = dy;
           }
@@ -286,16 +515,14 @@
       imgData = offCtx.createImageData(cols, rows);
     }
 
-    // Model brush as 60 bristles arranged inside a teardrop tuft
+    // 60-bristle teardrop brush tuft
     const BRISTLE_COUNT = 60;
     const bristles = [];
     for (let i = 0; i < BRISTLE_COUNT; i++) {
-      // Normalized radial position: 0 = center tip hair, 1 = outer edge hair
       const r = Math.pow(i / BRISTLE_COUNT, 0.55);
-      const theta = i * 2.39996; // Golden angle distribution inside tuft
-      // Teardrop profile: central hairs sit near the tip; outer hairs sit further back and wider
-      const backOffset = r * 1.15;
-      const sideOffset = Math.sin(theta) * r * (1 - 0.35 * r);
+      const theta = i * 2.39996;
+      const backOffset = r * 1.1;
+      const sideOffset = Math.sin(theta) * r * (1 - 0.3 * r);
       bristles.push({
         back: backOffset,
         side: sideOffset,
@@ -306,7 +533,6 @@
       });
     }
 
-    // Pointer & virtual brush spring state (for smooth trailing and lift-off taper)
     const pointer = {
       x: 0, y: 0,
       brushX: 0, brushY: 0,
@@ -318,30 +544,28 @@
 
     function reloadBrush() {
       for (const b of bristles) {
-        b.load = 0.88 + Math.random() * 0.12;
+        b.load = 0.94 + Math.random() * 0.06;
         b.prevX = null;
         b.prevY = null;
       }
     }
 
-    // Deposit ink and water onto a single grid cell
     function depositCell(gx, gy, inkAmt, waterAmt, bristleLoad) {
       if (gx < 0 || gx >= cols || gy < 0 || gy >= rows) return;
       const idx = gy * cols + gx;
-      // Dry-brush threshold rises as bristle ink load depletes -> creates streaky split-hair texture
-      const dryThreshold = (1 - bristleLoad) * 0.82;
+      // Keep dry-brush threshold gentle so ink stays full and cohesive unless load is very low
+      const dryThreshold = Math.max(0, (0.68 - bristleLoad) * 0.72);
       if (toothGrid[idx] >= dryThreshold) {
-        inkGrid[idx] = Math.min(3.5, inkGrid[idx] + inkAmt);
+        inkGrid[idx] = Math.min(4.5, inkGrid[idx] + inkAmt);
         waterGrid[idx] = Math.min(1.5, waterGrid[idx] + waterAmt);
       }
     }
 
-    // Walk line between previous and current bristle coordinates
     function strokeBristle(b, nx, ny, inkAmt, waterAmt) {
       if (b.prevX === null) {
         b.prevX = nx;
         b.prevY = ny;
-        depositCell(Math.floor(nx), Math.floor(ny), inkAmt, waterAmt, b.load);
+        depositCell(Math.floor(nx), Math.floor(ny), inkAmt * 1.35, waterAmt, b.load);
         return;
       }
       const dx = nx - b.prevX;
@@ -351,24 +575,25 @@
         const t = s / steps;
         const cx = Math.floor(b.prevX + dx * t);
         const cy = Math.floor(b.prevY + dy * t);
-        depositCell(cx, cy, inkAmt * 0.45, waterAmt * 0.45, b.load);
-        // Deplete ink load gradually along the stroke
-        b.load = Math.max(0, b.load - 0.0014);
+        depositCell(cx, cy, inkAmt * 0.75, waterAmt * 0.55, b.load);
+        b.load = Math.max(0.15, b.load - 0.00055);
       }
       b.prevX = nx;
       b.prevY = ny;
     }
 
-    // Update brush position, velocity-based pressure, and individual bristle trajectories
     function stepBrush() {
-      if (!pointer.down && !pointer.releasing) return;
+      if (!pointer.down && !pointer.releasing) {
+        updateBrushSound(0, 0, false);
+        return;
+      }
 
       const dx = pointer.x - pointer.brushX;
       const dy = pointer.y - pointer.brushY;
       const dist = Math.hypot(dx, dy);
+      const speed = dist / CELL_SCALE;
 
-      // Move virtual brush smoothly toward pointer (or coast forward during release taper)
-      const follow = pointer.down ? 0.42 : 0.25;
+      const follow = pointer.down ? 0.48 : 0.25;
       pointer.brushX += dx * follow;
       pointer.brushY += dy * follow;
 
@@ -383,17 +608,17 @@
       }
 
       if (pointer.down) {
-        // Slower hand movement = heavier downward press; fast flicks = lighter press
-        const speed = dist / CELL_SCALE;
-        const speedPressure = Math.max(0.14, Math.min(1.0, 1.05 - speed * 0.045));
+        const speedPressure = Math.max(0.32, Math.min(1.0, 1.08 - speed * 0.025));
         pointer.pressure = pointer.pressure * 0.75 + speedPressure * 0.25;
+        updateBrushSound(speed, pointer.pressure, true);
       } else if (pointer.releasing) {
-        // Taper stroke smoothly as the brush lifts off the paper
         pointer.pressure *= 0.78;
         pointer.x += pointer.dirX * 2.2;
         pointer.y += pointer.dirY * 2.2;
+        updateBrushSound(speed * 0.5, pointer.pressure, pointer.pressure >= 0.06);
         if (pointer.pressure < 0.03) {
           pointer.releasing = false;
+          updateBrushSound(0, 0, false);
           for (const b of bristles) { b.prevX = null; b.prevY = null; }
           return;
         }
@@ -401,23 +626,22 @@
 
       const perpX = -pointer.dirY;
       const perpY = pointer.dirX;
-      const tuftLength = (5 + pointer.pressure * 18) / CELL_SCALE;
-      const tuftWidth = (2 + pointer.pressure * 16) / CELL_SCALE;
+      const tuftLength = (6 + pointer.pressure * 16) / CELL_SCALE;
+      const tuftWidth = (3 + pointer.pressure * 15) / CELL_SCALE;
 
       for (const b of bristles) {
-        // Central hairs contact paper first; outer hairs engage only as pressure increases
-        if (b.radial > pointer.pressure * 1.15) {
+        if (b.radial > pointer.pressure * 1.2) {
           b.prevX = null;
           b.prevY = null;
           continue;
         }
         const bx = (pointer.brushX / CELL_SCALE) - pointer.dirX * (b.back * tuftLength) + perpX * (b.side * tuftWidth);
         const by = (pointer.brushY / CELL_SCALE) - pointer.dirY * (b.back * tuftLength) + perpY * (b.side * tuftWidth);
-        strokeBristle(b, bx, by, currentTone.ink * 0.22, currentTone.water * 0.25);
+        strokeBristle(b, bx, by, currentTone.ink * 0.28, currentTone.water * 0.22);
       }
     }
 
-    // Capillary diffusion: water wicks along fibers and spreads soft ink edges while ink stays stable
+    // Wet ink spreads gently along paper fibers while keeping deposited ink solid and stable
     function stepWetInk() {
       const bleed = currentTone.bleed;
       for (let y = 1; y < rows - 1; y++) {
@@ -426,7 +650,6 @@
           const w = waterGrid[idx];
           if (w < 0.02) continue;
 
-          // Pick neighbor biased along local fiber direction
           const fx = fiberDirX[idx];
           const fy = fiberDirY[idx];
           const nx = Math.round(x + (fx !== 0 ? fx : (Math.random() - 0.5) * 2));
@@ -434,120 +657,127 @@
 
           if (nx > 0 && nx < cols - 1 && ny > 0 && ny < rows - 1) {
             const nIdx = ny * cols + nx;
-            const flow = w * bleed * 0.22;
-            // Add soft bleeding ink to neighbor without reducing source ink so strokes stay stable
-            const bleedAdd = inkGrid[idx] * flow * 0.14;
+            const flow = w * bleed * 0.16;
+            const bleedAdd = inkGrid[idx] * flow * 0.12;
 
             waterGrid[idx] -= flow;
             waterGrid[nIdx] = Math.min(1.5, waterGrid[nIdx] + flow * 0.85);
-            inkGrid[nIdx] = Math.min(3.5, inkGrid[nIdx] + bleedAdd);
+            inkGrid[nIdx] = Math.min(4.5, inkGrid[nIdx] + bleedAdd);
           }
-          // Water evaporates gradually, leaving settled ink intact
           waterGrid[idx] *= 0.94;
         }
       }
     }
 
-    // Render ink density onto warm rice-paper ImageData using exponential absorption (1 - exp(-k * ink))
     function renderPaper() {
       const data = imgData.data;
-      const k = 1.65;
+      const k = 2.15;
       for (let i = 0; i < cols * rows; i++) {
         const p = i * 4;
-        const grain = (toothGrid[i] - 0.5) * 10;
-        // Warm Xuan rice-paper base RGB (244, 238, 224)
-        const baseR = 244 + grain;
-        const baseG = 238 + grain;
+        const grain = (toothGrid[i] - 0.5) * 8;
+        const baseR = 243 + grain;
+        const baseG = 237 + grain;
         const baseB = 224 + grain;
 
         const absorb = 1 - Math.exp(-k * inkGrid[i]);
-        // Sumi ink has a subtle cool-warm charcoal undertone
-        data[p]     = baseR * (1 - absorb) + 24 * absorb;
-        data[p + 1] = baseG * (1 - absorb) + 23 * absorb;
-        data[p + 2] = baseB * (1 - absorb) + 22 * absorb;
+        // Deep sumi charcoal-black ink
+        data[p]     = baseR * (1 - absorb) + 16 * absorb;
+        data[p + 1] = baseG * (1 - absorb) + 15 * absorb;
+        data[p + 2] = baseB * (1 - absorb) + 14 * absorb;
         data[p + 3] = 255;
       }
       offCtx.putImageData(imgData, 0, 0);
       ctx.drawImage(offCanvas, 0, 0, canvas.width, canvas.height);
 
-      // Draw any stamped vermilion seals
       for (const s of seals) {
-        drawSeal(s.x, s.y, s.label);
+        drawSeal(s.x, s.y, s.isDefaultLogo, s.mandarinText);
       }
     }
 
-    // Split custom label into clean lines that fit inside the stamp box
-    function getSealLines(text) {
-      const cleaned = (text || "").trim() || "Amanyangyun";
-      const words = cleaned.split(/\s+/);
-      const lines = [];
-      let current = "";
-
-      for (const word of words) {
-        if (word.length > 9) {
-          if (current) { lines.push(current); current = ""; }
-          for (let i = 0; i < word.length; i += 8) {
-            lines.push(word.slice(i, i + 8));
-          }
-          continue;
-        }
-        const candidate = current ? `${current} ${word}` : word;
-        if (candidate.length <= 10) {
-          current = candidate;
-        } else {
-          lines.push(current);
-          current = word;
-        }
-      }
-      if (current) lines.push(current);
-      return lines.slice(0, 4);
-    }
-
-    // Traditional vermilion chop seal with custom guest name (defaults to "Amanyangyun")
-    function drawSeal(x, y, label) {
-      const lines = getSealLines(label);
-      const boxW = 68;
-      const boxH = Math.max(46, 18 + lines.length * 12.5);
-
+    function drawSeal(x, y, isDefaultLogo, mandarinText) {
       ctx.save();
       ctx.translate(x, y);
-      ctx.fillStyle = "rgba(176, 44, 34, 0.9)";
-      ctx.fillRect(-boxW / 2, -boxH / 2, boxW, boxH);
 
-      ctx.strokeStyle = "rgba(247, 239, 228, 0.9)";
-      ctx.lineWidth = 1.6;
-      ctx.strokeRect(-boxW / 2 + 4, -boxH / 2 + 4, boxW - 8, boxH - 8);
+      if (isDefaultLogo) {
+        // Default vermilion seal featuring the Amanyangyun emblem (养云安缦 / AMANYANGYUN)
+        const w = 96;
+        const h = 58;
+        ctx.fillStyle = "rgba(176, 40, 32, 0.92)";
+        ctx.fillRect(-w / 2, -h / 2, w, h);
 
-      ctx.fillStyle = "#f7efe4";
-      ctx.font = "600 9.5px 'Open Sans', sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
+        ctx.strokeStyle = "rgba(250, 243, 234, 0.9)";
+        ctx.lineWidth = 1.6;
+        ctx.strokeRect(-w / 2 + 4, -h / 2 + 4, w - 8, h - 8);
 
-      const lineHeight = 11.5;
-      const startY = -((lines.length - 1) * lineHeight) / 2;
-      lines.forEach((line, idx) => {
-        ctx.fillText(line, 0, startY + idx * lineHeight);
-      });
+        ctx.fillStyle = "#faf3ea";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = "700 15px 'Noto Serif SC', serif";
+        ctx.fillText("养云安缦", 0, -7);
+
+        ctx.font = "600 7.5px 'Open Sans', sans-serif";
+        ctx.fillText("AMANYANGYUN", 0, 12);
+      } else {
+        const chars = Array.from(mandarinText || "养云安缦");
+        const colsCount = chars.length > 3 ? 2 : 1;
+        const rowsCount = Math.ceil(chars.length / colsCount);
+        const cellSize = 22;
+        const pad = 10;
+        const w = Math.max(46, colsCount * cellSize + pad * 2);
+        const h = Math.max(46, rowsCount * cellSize + pad * 2);
+
+        ctx.fillStyle = "rgba(176, 40, 32, 0.92)";
+        ctx.fillRect(-w / 2, -h / 2, w, h);
+
+        ctx.strokeStyle = "rgba(250, 243, 234, 0.9)";
+        ctx.lineWidth = 1.6;
+        ctx.strokeRect(-w / 2 + 4, -h / 2 + 4, w - 8, h - 8);
+
+        ctx.fillStyle = "#faf3ea";
+        ctx.font = "700 16px 'Noto Serif SC', serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        chars.forEach((ch, idx) => {
+          const r = Math.floor(idx / colsCount);
+          const c = idx % colsCount;
+          const cx = -((colsCount - 1) * cellSize) / 2 + c * cellSize;
+          const cy = -((rowsCount - 1) * cellSize) / 2 + r * cellSize;
+          ctx.fillText(ch, cx, cy);
+        });
+      }
 
       ctx.restore();
     }
 
-    // Pointer Events
+    const sealNameInput = document.getElementById("sealNameInput");
+    const mandarinPreview = document.getElementById("mandarinPreview");
+
+    sealNameInput.addEventListener("input", () => {
+      mandarinPreview.textContent = translateToMandarin(sealNameInput.value);
+    });
+
     canvas.addEventListener("pointerdown", (e) => {
+      initAudio();
+
       if (sealMode) {
         pushUndoSnapshot();
-        const customName = document.getElementById("sealNameInput").value;
-        seals.push({ x: e.clientX, y: e.clientY, label: customName });
+        const rawName = sealNameInput.value.trim();
+        const isDefaultLogo = rawName.length === 0;
+        const mandarinText = isDefaultLogo ? "养云安缦" : translateToMandarin(rawName);
+        seals.push({ x: e.clientX, y: e.clientY, isDefaultLogo, mandarinText });
+        playSealStampSound();
         sealMode = false;
         document.getElementById("sealBtn").classList.remove("active");
         return;
       }
+
       strokeSnapshotPending = true;
       pointer.down = true;
       pointer.releasing = false;
       pointer.x = pointer.brushX = e.clientX;
       pointer.y = pointer.brushY = e.clientY;
-      pointer.pressure = 0.25;
+      pointer.pressure = 0.45;
       reloadBrush();
     });
 
@@ -572,7 +802,6 @@
       }
     });
 
-    // UI Controls
     document.querySelectorAll(".ink-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".ink-btn").forEach((b) => b.classList.remove("active"));
@@ -582,8 +811,17 @@
     });
 
     document.getElementById("sealBtn").addEventListener("click", (e) => {
+      initAudio();
       sealMode = !sealMode;
       e.target.classList.toggle("active", sealMode);
+    });
+
+    document.getElementById("soundBtn").addEventListener("click", (e) => {
+      initAudio();
+      soundEnabled = !soundEnabled;
+      e.target.textContent = soundEnabled ? "Sound: On" : "Sound: Off";
+      e.target.classList.toggle("active", soundEnabled);
+      if (!soundEnabled) updateBrushSound(0, 0, false);
     });
 
     document.getElementById("undoBtn").addEventListener("click", undo);
@@ -613,14 +851,13 @@
 
     document.getElementById("saveBtn").addEventListener("click", () => {
       const link = document.createElement("a");
-      link.download = "nan-shufang-amanyangyun-calligraphy.png";
+      link.download = "amanyangyun-nan-shufang-calligraphy.png";
       link.href = canvas.toDataURL("image/png");
       link.click();
     });
 
     window.addEventListener("resize", initPaper);
 
-    // Main animation loop
     initPaper();
     function loop() {
       stepBrush();
