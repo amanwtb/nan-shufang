@@ -4,12 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Nan Shufang — Sumi-e Calligraphy Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600&family=Open+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
     body {
       overflow: hidden;
       background: #f3ede0;
-      font-family: "Georgia", serif;
+      font-family: "Open Sans", sans-serif;
       color: #2c2823;
     }
     canvas {
@@ -21,50 +24,93 @@
     }
     .toolbar {
       position: fixed;
-      bottom: 22px;
+      bottom: 20px;
       left: 50%;
       transform: translateX(-50%);
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 10px 18px;
-      background: rgba(248, 243, 233, 0.92);
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 16px;
+      background: rgba(248, 243, 233, 0.94);
       border: 1px solid rgba(110, 95, 75, 0.25);
-      border-radius: 999px;
+      border-radius: 28px;
       box-shadow: 0 8px 28px rgba(35, 28, 20, 0.12);
       backdrop-filter: blur(6px);
       z-index: 10;
+      max-width: 96vw;
     }
-    .brand {
-      font-size: 13px;
+    .brand-group {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-right: 12px;
+      margin-right: 2px;
+      border-right: 1px solid rgba(110, 95, 75, 0.25);
+      line-height: 1.15;
+    }
+    .brand-title {
+      font-family: "Montserrat", sans-serif;
+      font-size: 12px;
+      font-weight: 600;
       letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: #6e5f4b;
-      padding-right: 8px;
-      border-right: 1px solid rgba(110, 95, 75, 0.25);
+      color: #2c2823;
+    }
+    .brand-sub {
+      font-family: "Montserrat", sans-serif;
+      font-size: 9.5px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      color: #7c6b54;
+      margin-top: 2px;
+    }
+    button, input.seal-input {
+      font-family: "Open Sans", sans-serif;
+      font-size: 12.5px;
+      border-radius: 999px;
+      transition: all 0.15s ease;
     }
     button {
       border: 1px solid rgba(60, 50, 40, 0.2);
       background: #fbf8f1;
       color: #2c2823;
-      padding: 7px 13px;
-      border-radius: 999px;
-      font-family: inherit;
-      font-size: 13px;
+      padding: 6px 12px;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
-    button:hover { background: #ede4d3; }
+    button:hover:not(:disabled) { background: #ede4d3; }
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
     button.active {
       background: #23201d;
       color: #f7f3eb;
       border-color: #23201d;
     }
+    input.seal-input {
+      width: 124px;
+      padding: 6px 11px;
+      border: 1px solid rgba(168, 50, 40, 0.35);
+      background: #fffdf9;
+      color: #2c2823;
+      outline: none;
+      user-select: text;
+    }
+    input.seal-input:focus {
+      border-color: #a83228;
+      box-shadow: 0 0 0 2px rgba(168, 50, 40, 0.12);
+    }
+    input.seal-input::placeholder {
+      color: #9b8e7d;
+    }
     button.seal-btn {
       border-color: #a83228;
       color: #a83228;
+      font-weight: 500;
     }
-    button.seal-btn.active, button.seal-btn:hover {
+    button.seal-btn.active, button.seal-btn:hover:not(:disabled) {
       background: #a83228;
       color: #fff8f5;
     }
@@ -79,12 +125,31 @@
   <canvas id="paper"></canvas>
 
   <div class="toolbar">
-    <span class="brand">Nan Shufang</span>
+    <div class="brand-group">
+      <span class="brand-title">Nan Shufang</span>
+      <span class="brand-sub">Amanyangyun</span>
+    </div>
+
     <button class="ink-btn active" data-tone="dark">Dark Ink</button>
     <button class="ink-btn" data-tone="medium">Medium</button>
     <button class="ink-btn" data-tone="pale">Pale Wash</button>
+
     <div class="divider"></div>
+
+    <input
+      id="sealNameInput"
+      class="seal-input"
+      type="text"
+      maxlength="24"
+      placeholder="Seal name (default)"
+      aria-label="Custom seal name"
+    />
     <button id="sealBtn" class="seal-btn" title="Click canvas to stamp seal">Red Seal</button>
+
+    <div class="divider"></div>
+
+    <button id="undoBtn" disabled title="Undo (Ctrl+Z)">Undo</button>
+    <button id="redoBtn" disabled title="Redo (Ctrl+Y)">Redo</button>
     <button id="clearBtn">Clear Scroll</button>
     <button id="saveBtn">Save PNG</button>
   </div>
@@ -99,7 +164,13 @@
     let rows = 0;
     let inkGrid, waterGrid, toothGrid, fiberDirX, fiberDirY;
     let offCanvas, offCtx, imgData;
-    const seals = []; // Stores placed red seal stamps
+    let seals = []; // Stores placed red seal stamps
+
+    // Undo / Redo history stacks
+    const MAX_HISTORY = 25;
+    const undoStack = [];
+    const redoStack = [];
+    let strokeSnapshotPending = false;
 
     // Ink presets: [inkAmount, waterAmount, bleedRate]
     const INK_TONES = {
@@ -109,6 +180,49 @@
     };
     let currentTone = INK_TONES.dark;
     let sealMode = false;
+
+    function createSnapshot() {
+      return {
+        ink: new Float32Array(inkGrid),
+        water: new Float32Array(waterGrid),
+        seals: seals.map(s => ({ ...s }))
+      };
+    }
+
+    function applySnapshot(snap) {
+      inkGrid.set(snap.ink);
+      waterGrid.set(snap.water);
+      seals = snap.seals.map(s => ({ ...s }));
+      updateHistoryButtons();
+    }
+
+    function pushUndoSnapshot() {
+      undoStack.push(createSnapshot());
+      if (undoStack.length > MAX_HISTORY) {
+        undoStack.shift();
+      }
+      redoStack.length = 0;
+      updateHistoryButtons();
+    }
+
+    function undo() {
+      if (undoStack.length === 0) return;
+      redoStack.push(createSnapshot());
+      const prev = undoStack.pop();
+      applySnapshot(prev);
+    }
+
+    function redo() {
+      if (redoStack.length === 0) return;
+      undoStack.push(createSnapshot());
+      const next = redoStack.pop();
+      applySnapshot(next);
+    }
+
+    function updateHistoryButtons() {
+      document.getElementById("undoBtn").disabled = undoStack.length === 0;
+      document.getElementById("redoBtn").disabled = redoStack.length === 0;
+    }
 
     // Initialize paper grid, smoothed random tooth, and directional cellulose fibers
     function initPaper() {
@@ -198,7 +312,6 @@
       brushX: 0, brushY: 0,
       dirX: 1, dirY: 0,
       pressure: 0,
-      targetPressure: 0,
       down: false,
       releasing: false
     };
@@ -304,7 +417,7 @@
       }
     }
 
-    // Capillary diffusion: wet ink wicks into neighboring cells (faster along paper fibers)
+    // Capillary diffusion: water wicks along fibers and spreads soft ink edges while ink stays stable
     function stepWetInk() {
       const bleed = currentTone.bleed;
       for (let y = 1; y < rows - 1; y++) {
@@ -322,14 +435,14 @@
           if (nx > 0 && nx < cols - 1 && ny > 0 && ny < rows - 1) {
             const nIdx = ny * cols + nx;
             const flow = w * bleed * 0.22;
-            const inkTransfer = inkGrid[idx] * flow * 0.45;
+            // Add soft bleeding ink to neighbor without reducing source ink so strokes stay stable
+            const bleedAdd = inkGrid[idx] * flow * 0.14;
 
             waterGrid[idx] -= flow;
-            waterGrid[nIdx] += flow * 0.85;
-            inkGrid[idx] -= inkTransfer;
-            inkGrid[nIdx] += inkTransfer;
+            waterGrid[nIdx] = Math.min(1.5, waterGrid[nIdx] + flow * 0.85);
+            inkGrid[nIdx] = Math.min(3.5, inkGrid[nIdx] + bleedAdd);
           }
-          // Gradual evaporation so ink settles permanently
+          // Water evaporates gradually, leaving settled ink intact
           waterGrid[idx] *= 0.94;
         }
       }
@@ -357,38 +470,79 @@
       offCtx.putImageData(imgData, 0, 0);
       ctx.drawImage(offCanvas, 0, 0, canvas.width, canvas.height);
 
-      // Draw any stamped Nan Shufang vermilion seals
+      // Draw any stamped vermilion seals
       for (const s of seals) {
-        drawSeal(s.x, s.y);
+        drawSeal(s.x, s.y, s.label);
       }
     }
 
-    // Traditional vermilion chop seal ("南書房" — Nan Shufang)
-    function drawSeal(x, y) {
+    // Split custom label into clean lines that fit inside the stamp box
+    function getSealLines(text) {
+      const cleaned = (text || "").trim() || "Amanyangyun";
+      const words = cleaned.split(/\s+/);
+      const lines = [];
+      let current = "";
+
+      for (const word of words) {
+        if (word.length > 9) {
+          if (current) { lines.push(current); current = ""; }
+          for (let i = 0; i < word.length; i += 8) {
+            lines.push(word.slice(i, i + 8));
+          }
+          continue;
+        }
+        const candidate = current ? `${current} ${word}` : word;
+        if (candidate.length <= 10) {
+          current = candidate;
+        } else {
+          lines.push(current);
+          current = word;
+        }
+      }
+      if (current) lines.push(current);
+      return lines.slice(0, 4);
+    }
+
+    // Traditional vermilion chop seal with custom guest name (defaults to "Amanyangyun")
+    function drawSeal(x, y, label) {
+      const lines = getSealLines(label);
+      const boxW = 68;
+      const boxH = Math.max(46, 18 + lines.length * 12.5);
+
       ctx.save();
       ctx.translate(x, y);
-      ctx.fillStyle = "rgba(176, 44, 34, 0.88)";
-      ctx.fillRect(-20, -20, 40, 40);
-      ctx.strokeStyle = "#f7efe4";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(-16, -16, 32, 32);
+      ctx.fillStyle = "rgba(176, 44, 34, 0.9)";
+      ctx.fillRect(-boxW / 2, -boxH / 2, boxW, boxH);
+
+      ctx.strokeStyle = "rgba(247, 239, 228, 0.9)";
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(-boxW / 2 + 4, -boxH / 2 + 4, boxW - 8, boxH - 8);
+
       ctx.fillStyle = "#f7efe4";
-      ctx.font = "bold 12px serif";
+      ctx.font = "600 9.5px 'Open Sans', sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText("南書", 0, -6);
-      ctx.fillText("房印", 0, 8);
+
+      const lineHeight = 11.5;
+      const startY = -((lines.length - 1) * lineHeight) / 2;
+      lines.forEach((line, idx) => {
+        ctx.fillText(line, 0, startY + idx * lineHeight);
+      });
+
       ctx.restore();
     }
 
     // Pointer Events
     canvas.addEventListener("pointerdown", (e) => {
       if (sealMode) {
-        seals.push({ x: e.clientX, y: e.clientY });
+        pushUndoSnapshot();
+        const customName = document.getElementById("sealNameInput").value;
+        seals.push({ x: e.clientX, y: e.clientY, label: customName });
         sealMode = false;
         document.getElementById("sealBtn").classList.remove("active");
         return;
       }
+      strokeSnapshotPending = true;
       pointer.down = true;
       pointer.releasing = false;
       pointer.x = pointer.brushX = e.clientX;
@@ -399,12 +553,20 @@
 
     canvas.addEventListener("pointermove", (e) => {
       if (!pointer.down) return;
+      if (strokeSnapshotPending) {
+        pushUndoSnapshot();
+        strokeSnapshotPending = false;
+      }
       pointer.x = e.clientX;
       pointer.y = e.clientY;
     });
 
     window.addEventListener("pointerup", () => {
       if (pointer.down) {
+        if (strokeSnapshotPending) {
+          pushUndoSnapshot();
+          strokeSnapshotPending = false;
+        }
         pointer.down = false;
         pointer.releasing = true;
       }
@@ -424,15 +586,34 @@
       e.target.classList.toggle("active", sealMode);
     });
 
+    document.getElementById("undoBtn").addEventListener("click", undo);
+    document.getElementById("redoBtn").addEventListener("click", redo);
+
+    window.addEventListener("keydown", (e) => {
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        if (e.shiftKey) redo();
+        else undo();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") {
+        e.preventDefault();
+        redo();
+      }
+    });
+
     document.getElementById("clearBtn").addEventListener("click", () => {
+      const hasContent = seals.length > 0 || inkGrid.some(v => v > 0);
+      if (!hasContent) return;
+      pushUndoSnapshot();
       inkGrid.fill(0);
       waterGrid.fill(0);
-      seals.length = 0;
+      seals = [];
     });
 
     document.getElementById("saveBtn").addEventListener("click", () => {
       const link = document.createElement("a");
-      link.download = "nan-shufang-calligraphy.png";
+      link.download = "nan-shufang-amanyangyun-calligraphy.png";
       link.href = canvas.toDataURL("image/png");
       link.click();
     });
