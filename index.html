@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nan Shufang — Sumi-e Calligraphy Studio</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body {
+      overflow: hidden;
+      background: #f3ede0;
+      font-family: "Georgia", serif;
+      color: #2c2823;
+    }
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .toolbar {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 18px;
+      background: rgba(248, 243, 233, 0.92);
+      border: 1px solid rgba(110, 95, 75, 0.25);
+      border-radius: 999px;
+      box-shadow: 0 8px 28px rgba(35, 28, 20, 0.12);
+      backdrop-filter: blur(6px);
+      z-index: 10;
+    }
+    .brand {
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #6e5f4b;
+      padding-right: 8px;
+      border-right: 1px solid rgba(110, 95, 75, 0.25);
+    }
+    button {
+      border: 1px solid rgba(60, 50, 40, 0.2);
+      background: #fbf8f1;
+      color: #2c2823;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    button:hover { background: #ede4d3; }
+    button.active {
+      background: #23201d;
+      color: #f7f3eb;
+      border-color: #23201d;
+    }
+    button.seal-btn {
+      border-color: #a83228;
+      color: #a83228;
+    }
+    button.seal-btn.active, button.seal-btn:hover {
+      background: #a83228;
+      color: #fff8f5;
+    }
+    .divider {
+      width: 1px;
+      height: 18px;
+      background: rgba(110, 95, 75, 0.25);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="paper"></canvas>
+
+  <div class="toolbar">
+    <span class="brand">Nan Shufang</span>
+    <button class="ink-btn active" data-tone="dark">Dark Ink</button>
+    <button class="ink-btn" data-tone="medium">Medium</button>
+    <button class="ink-btn" data-tone="pale">Pale Wash</button>
+    <div class="divider"></div>
+    <button id="sealBtn" class="seal-btn" title="Click canvas to stamp seal">Red Seal</button>
+    <button id="clearBtn">Clear Scroll</button>
+    <button id="saveBtn">Save PNG</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("paper");
+    const ctx = canvas.getContext("2d");
+
+    // Grid resolution: 1 simulation cell per 1.5 screen pixels
+    const CELL_SCALE = 1.5;
+    let cols = 0;
+    let rows = 0;
+    let inkGrid, waterGrid, toothGrid, fiberDirX, fiberDirY;
+    let offCanvas, offCtx, imgData;
+    const seals = []; // Stores placed red seal stamps
+
+    // Ink presets: [inkAmount, waterAmount, bleedRate]
+    const INK_TONES = {
+      dark:   { ink: 0.95, water: 0.28, bleed: 0.16 },
+      medium: { ink: 0.52, water: 0.52, bleed: 0.26 },
+      pale:   { ink: 0.22, water: 0.85, bleed: 0.38 }
+    };
+    let currentTone = INK_TONES.dark;
+    let sealMode = false;
+
+    // Initialize paper grid, smoothed random tooth, and directional cellulose fibers
+    function initPaper() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      cols = Math.ceil(canvas.width / CELL_SCALE);
+      rows = Math.ceil(canvas.height / CELL_SCALE);
+      const size = cols * rows;
+
+      inkGrid = new Float32Array(size);
+      waterGrid = new Float32Array(size);
+      toothGrid = new Float32Array(size);
+      fiberDirX = new Float32Array(size);
+      fiberDirY = new Float32Array(size);
+
+      // 1. Base white noise for paper tooth
+      const raw = new Float32Array(size);
+      for (let i = 0; i < size; i++) raw[i] = Math.random();
+
+      // 2. Box-blur pass to smooth noise into natural paper grain
+      for (let y = 1; y < rows - 1; y++) {
+        for (let x = 1; x < cols - 1; x++) {
+          const idx = y * cols + x;
+          let sum = 0;
+          for (let dy = -1; dy <= 1; dy++) {
+            for (let dx = -1; dx <= 1; dx++) {
+              sum += raw[(y + dy) * cols + (x + dx)];
+            }
+          }
+          toothGrid[idx] = sum / 9;
+        }
+      }
+
+      // 3. Embed ~450 random line segments as raised paper fibers (water wicks faster along these)
+      for (let f = 0; f < 450; f++) {
+        let fx = Math.random() * cols;
+        let fy = Math.random() * rows;
+        const angle = Math.random() * Math.PI * 2;
+        const dx = Math.cos(angle);
+        const dy = Math.sin(angle);
+        const len = 18 + Math.random() * 55;
+
+        for (let s = 0; s < len; s++) {
+          const ix = Math.floor(fx);
+          const iy = Math.floor(fy);
+          if (ix >= 0 && ix < cols && iy >= 0 && iy < rows) {
+            const idx = iy * cols + ix;
+            toothGrid[idx] = Math.min(1, toothGrid[idx] + 0.28);
+            fiberDirX[idx] = dx;
+            fiberDirY[idx] = dy;
+          }
+          fx += dx;
+          fy += dy;
+        }
+      }
+
+      offCanvas = document.createElement("canvas");
+      offCanvas.width = cols;
+      offCanvas.height = rows;
+      offCtx = offCanvas.getContext("2d");
+      imgData = offCtx.createImageData(cols, rows);
+    }
+
+    // Model brush as 60 bristles arranged inside a teardrop tuft
+    const BRISTLE_COUNT = 60;
+    const bristles = [];
+    for (let i = 0; i < BRISTLE_COUNT; i++) {
+      // Normalized radial position: 0 = center tip hair, 1 = outer edge hair
+      const r = Math.pow(i / BRISTLE_COUNT, 0.55);
+      const theta = i * 2.39996; // Golden angle distribution inside tuft
+      // Teardrop profile: central hairs sit near the tip; outer hairs sit further back and wider
+      const backOffset = r * 1.15;
+      const sideOffset = Math.sin(theta) * r * (1 - 0.35 * r);
+      bristles.push({
+        back: backOffset,
+        side: sideOffset,
+        radial: r,
+        load: 1.0,
+        prevX: null,
+        prevY: null
+      });
+    }
+
+    // Pointer & virtual brush spring state (for smooth trailing and lift-off taper)
+    const pointer = {
+      x: 0, y: 0,
+      brushX: 0, brushY: 0,
+      dirX: 1, dirY: 0,
+      pressure: 0,
+      targetPressure: 0,
+      down: false,
+      releasing: false
+    };
+
+    function reloadBrush() {
+      for (const b of bristles) {
+        b.load = 0.88 + Math.random() * 0.12;
+        b.prevX = null;
+        b.prevY = null;
+      }
+    }
+
+    // Deposit ink and water onto a single grid cell
+    function depositCell(gx, gy, inkAmt, waterAmt, bristleLoad) {
+      if (gx < 0 || gx >= cols || gy < 0 || gy >= rows) return;
+      const idx = gy * cols + gx;
+      // Dry-brush threshold rises as bristle ink load depletes -> creates streaky split-hair texture
+      const dryThreshold = (1 - bristleLoad) * 0.82;
+      if (toothGrid[idx] >= dryThreshold) {
+        inkGrid[idx] = Math.min(3.5, inkGrid[idx] + inkAmt);
+        waterGrid[idx] = Math.min(1.5, waterGrid[idx] + waterAmt);
+      }
+    }
+
+    // Walk line between previous and current bristle coordinates
+    function strokeBristle(b, nx, ny, inkAmt, waterAmt) {
+      if (b.prevX === null) {
+        b.prevX = nx;
+        b.prevY = ny;
+        depositCell(Math.floor(nx), Math.floor(ny), inkAmt, waterAmt, b.load);
+        return;
+      }
+      const dx = nx - b.prevX;
+      const dy = ny - b.prevY;
+      const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy)));
+      for (let s = 1; s <= steps; s++) {
+        const t = s / steps;
+        const cx = Math.floor(b.prevX + dx * t);
+        const cy = Math.floor(b.prevY + dy * t);
+        depositCell(cx, cy, inkAmt * 0.45, waterAmt * 0.45, b.load);
+        // Deplete ink load gradually along the stroke
+        b.load = Math.max(0, b.load - 0.0014);
+      }
+      b.prevX = nx;
+      b.prevY = ny;
+    }
+
+    // Update brush position, velocity-based pressure, and individual bristle trajectories
+    function stepBrush() {
+      if (!pointer.down && !pointer.releasing) return;
+
+      const dx = pointer.x - pointer.brushX;
+      const dy = pointer.y - pointer.brushY;
+      const dist = Math.hypot(dx, dy);
+
+      // Move virtual brush smoothly toward pointer (or coast forward during release taper)
+      const follow = pointer.down ? 0.42 : 0.25;
+      pointer.brushX += dx * follow;
+      pointer.brushY += dy * follow;
+
+      if (dist > 0.2) {
+        const ndx = dx / dist;
+        const ndy = dy / dist;
+        pointer.dirX = pointer.dirX * 0.72 + ndx * 0.28;
+        pointer.dirY = pointer.dirY * 0.72 + ndy * 0.28;
+        const dLen = Math.hypot(pointer.dirX, pointer.dirY) || 1;
+        pointer.dirX /= dLen;
+        pointer.dirY /= dLen;
+      }
+
+      if (pointer.down) {
+        // Slower hand movement = heavier downward press; fast flicks = lighter press
+        const speed = dist / CELL_SCALE;
+        const speedPressure = Math.max(0.14, Math.min(1.0, 1.05 - speed * 0.045));
+        pointer.pressure = pointer.pressure * 0.75 + speedPressure * 0.25;
+      } else if (pointer.releasing) {
+        // Taper stroke smoothly as the brush lifts off the paper
+        pointer.pressure *= 0.78;
+        pointer.x += pointer.dirX * 2.2;
+        pointer.y += pointer.dirY * 2.2;
+        if (pointer.pressure < 0.03) {
+          pointer.releasing = false;
+          for (const b of bristles) { b.prevX = null; b.prevY = null; }
+          return;
+        }
+      }
+
+      const perpX = -pointer.dirY;
+      const perpY = pointer.dirX;
+      const tuftLength = (5 + pointer.pressure * 18) / CELL_SCALE;
+      const tuftWidth = (2 + pointer.pressure * 16) / CELL_SCALE;
+
+      for (const b of bristles) {
+        // Central hairs contact paper first; outer hairs engage only as pressure increases
+        if (b.radial > pointer.pressure * 1.15) {
+          b.prevX = null;
+          b.prevY = null;
+          continue;
+        }
+        const bx = (pointer.brushX / CELL_SCALE) - pointer.dirX * (b.back * tuftLength) + perpX * (b.side * tuftWidth);
+        const by = (pointer.brushY / CELL_SCALE) - pointer.dirY * (b.back * tuftLength) + perpY * (b.side * tuftWidth);
+        strokeBristle(b, bx, by, currentTone.ink * 0.22, currentTone.water * 0.25);
+      }
+    }
+
+    // Capillary diffusion: wet ink wicks into neighboring cells (faster along paper fibers)
+    function stepWetInk() {
+      const bleed = currentTone.bleed;
+      for (let y = 1; y < rows - 1; y++) {
+        for (let x = 1; x < cols - 1; x++) {
+          const idx = y * cols + x;
+          const w = waterGrid[idx];
+          if (w < 0.02) continue;
+
+          // Pick neighbor biased along local fiber direction
+          const fx = fiberDirX[idx];
+          const fy = fiberDirY[idx];
+          const nx = Math.round(x + (fx !== 0 ? fx : (Math.random() - 0.5) * 2));
+          const ny = Math.round(y + (fy !== 0 ? fy : (Math.random() - 0.5) * 2));
+
+          if (nx > 0 && nx < cols - 1 && ny > 0 && ny < rows - 1) {
+            const nIdx = ny * cols + nx;
+            const flow = w * bleed * 0.22;
+            const inkTransfer = inkGrid[idx] * flow * 0.45;
+
+            waterGrid[idx] -= flow;
+            waterGrid[nIdx] += flow * 0.85;
+            inkGrid[idx] -= inkTransfer;
+            inkGrid[nIdx] += inkTransfer;
+          }
+          // Gradual evaporation so ink settles permanently
+          waterGrid[idx] *= 0.94;
+        }
+      }
+    }
+
+    // Render ink density onto warm rice-paper ImageData using exponential absorption (1 - exp(-k * ink))
+    function renderPaper() {
+      const data = imgData.data;
+      const k = 1.65;
+      for (let i = 0; i < cols * rows; i++) {
+        const p = i * 4;
+        const grain = (toothGrid[i] - 0.5) * 10;
+        // Warm Xuan rice-paper base RGB (244, 238, 224)
+        const baseR = 244 + grain;
+        const baseG = 238 + grain;
+        const baseB = 224 + grain;
+
+        const absorb = 1 - Math.exp(-k * inkGrid[i]);
+        // Sumi ink has a subtle cool-warm charcoal undertone
+        data[p]     = baseR * (1 - absorb) + 24 * absorb;
+        data[p + 1] = baseG * (1 - absorb) + 23 * absorb;
+        data[p + 2] = baseB * (1 - absorb) + 22 * absorb;
+        data[p + 3] = 255;
+      }
+      offCtx.putImageData(imgData, 0, 0);
+      ctx.drawImage(offCanvas, 0, 0, canvas.width, canvas.height);
+
+      // Draw any stamped Nan Shufang vermilion seals
+      for (const s of seals) {
+        drawSeal(s.x, s.y);
+      }
+    }
+
+    // Traditional vermilion chop seal ("南書房" — Nan Shufang)
+    function drawSeal(x, y) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = "rgba(176, 44, 34, 0.88)";
+      ctx.fillRect(-20, -20, 40, 40);
+      ctx.strokeStyle = "#f7efe4";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-16, -16, 32, 32);
+      ctx.fillStyle = "#f7efe4";
+      ctx.font = "bold 12px serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("南書", 0, -6);
+      ctx.fillText("房印", 0, 8);
+      ctx.restore();
+    }
+
+    // Pointer Events
+    canvas.addEventListener("pointerdown", (e) => {
+      if (sealMode) {
+        seals.push({ x: e.clientX, y: e.clientY });
+        sealMode = false;
+        document.getElementById("sealBtn").classList.remove("active");
+        return;
+      }
+      pointer.down = true;
+      pointer.releasing = false;
+      pointer.x = pointer.brushX = e.clientX;
+      pointer.y = pointer.brushY = e.clientY;
+      pointer.pressure = 0.25;
+      reloadBrush();
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+      if (!pointer.down) return;
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+    });
+
+    window.addEventListener("pointerup", () => {
+      if (pointer.down) {
+        pointer.down = false;
+        pointer.releasing = true;
+      }
+    });
+
+    // UI Controls
+    document.querySelectorAll(".ink-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".ink-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentTone = INK_TONES[btn.dataset.tone];
+      });
+    });
+
+    document.getElementById("sealBtn").addEventListener("click", (e) => {
+      sealMode = !sealMode;
+      e.target.classList.toggle("active", sealMode);
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      inkGrid.fill(0);
+      waterGrid.fill(0);
+      seals.length = 0;
+    });
+
+    document.getElementById("saveBtn").addEventListener("click", () => {
+      const link = document.createElement("a");
+      link.download = "nan-shufang-calligraphy.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    });
+
+    window.addEventListener("resize", initPaper);
+
+    // Main animation loop
+    initPaper();
+    function loop() {
+      stepBrush();
+      stepWetInk();
+      renderPaper();
+      requestAnimationFrame(loop);
+    }
+    loop();
+  </script>
+</body>
+</html>
